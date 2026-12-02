@@ -1,94 +1,72 @@
 package ticketmachine;
 
 /**
- * TicketMachine models a naive ticket machine that issues flat-fare tickets. The price of a ticket is specified via the
- * constructor. It is a naive machine in the sense that it trusts its users to insert enough money before trying to print a
- * ticket. It also assumes that users enter sensible amounts.
- *
- * @author David J. Barnes and Michael Kolling
- * @version 2006.03.30
+ * Simulation d'un distributeur de tickets.
+ * Les montants sont des entiers positifs exprimés en centimes.
  */
 public class TicketMachine {
-	// The price of a ticket from this machine.
-	private final int price;
-	// The amount of money entered by a customer so far.
-	private int balance;
-	// The total amount of money collected by this machine.
-	private int total;
 
-	/**
-	 * Create a machine that issues tickets of the given price.
-	 *
-	 * @param ticketCost the price of a ticket, >=0
-	 */
-	public TicketMachine(int ticketCost) {
-		// Test de validité du paramètre
-		if (ticketCost <= 0) {
-			throw new IllegalArgumentException("Ticket price must be positive");
-		}
-		price = ticketCost;
-		balance = 0;
-		total = 0;
-	}
+    private final int price;
+    private int balance;
+    private int total;
 
-	/**
-	 * Return the price of a ticket.
-	 *
-	 * @return the price of tickets for this machine
-	 */
-	public int getPrice() {
-		return price;
-	}
+    /**
+     * @param ticketCost prix du ticket en centimes (strictement positif)
+     * @throws IllegalArgumentException si le prix n'est pas strictement positif
+     */
+    public TicketMachine(int ticketCost) {
+        if (ticketCost <= 0) {
+            throw new IllegalArgumentException("Le prix du ticket doit être positif : " + ticketCost);
+        }
+        this.price = ticketCost;
+    }
 
-	/**
-	 * Return the total amount collected by the machine.
-	 *
-	 * @return the total amount collected by the machine.
-	 */
-	public int getTotal() {
-		return total;
-	}
+    /** @return le prix du ticket */
+    public int getPrice() {
+        return price;
+    }
 
-	/**
-	 * @return the amount of money already inserted for the next ticket.
-	 */
-	public int getBalance() {
-		return balance;
-	}
+    /** @return le montant total collecté (tickets imprimés) */
+    public int getTotal() {
+        return total;
+    }
 
-	/**
-	 * Receive an amount of money in cents from a customer.
-	 *
-	 * @param amount the amount inserted, in cents (positive)
-	 * @throws IllegalArgumentException if amount is not positive
-	 */
-	public void insertMoney(int amount) {
-		balance = balance + amount;
-	}
+    /** @return le montant inséré et non consommé */
+    public int getBalance() {
+        return balance;
+    }
 
-	/**
-	 * Refunds the balance to customer
-	 *
-	 * @return the balance
-	 */
-	public int refund() {
-		System.out.println("Je vous rends : " + balance + " centimes");
-		return balance;
-	}
+    /**
+     * @param amount montant inséré en centimes (strictement positif)
+     * @throws IllegalArgumentException si le montant n'est pas strictement positif
+     */
+    public void insertMoney(int amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Le montant inséré doit être positif : " + amount);
+        }
+        balance += amount;
+    }
 
-	/**
-	 * Print a ticket. Update the total collected and reduce the balance 
-	 *
-	 * @return vrai si le ticket a été imprimé, faux sinon
-	 */
-	public boolean printTicket() {
-		// Simulate the printing of a ticket.
-		System.out.println("##################");
-		System.out.println("# The BlueJ Line");
-		System.out.println("# Ticket");
-		System.out.println("# " + price + " cents.");
-		System.out.println("##################");
-		System.out.println();
-		return true;
-	}
+    /**
+     * Rembourse les fonds non utilisés et remet la balance à zéro.
+     * @return le montant remboursé
+     */
+    public int refund() {
+        int refunded = balance;
+        balance = 0;
+        return refunded;
+    }
+
+    /**
+     * Imprime un ticket si la balance est suffisante.
+     * @return true si le ticket a été imprimé, false sinon
+     */
+    public boolean printTicket() {
+        if (balance < price) {
+            return false;
+        }
+        balance -= price;
+        total += price;
+        return true;
+    }
 }
